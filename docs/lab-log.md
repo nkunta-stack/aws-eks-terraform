@@ -64,4 +64,15 @@ Record commands here. Remove or redact credentials, tokens, account-sensitive da
 - **AWS resources:** None provisioned. No AWS credentials configured yet.
 - **Status:** Complete for tool verification; AWS account authentication remains pending.
 - **Cost and cleanup:** No AWS resources created; no project infrastructure charges incurred in this session.
-- **Next:** Identify the user's AWS sign-in method, then configure and verify CLI authentication without exposing credentials.
+- **Next:** Complete AWS account security and authentication preflight.
+
+## Session 2 — Root account MFA
+
+- **Date:** 2026-12-23
+- **Milestone:** Secure the AWS root user.
+- **Objective:** Enable multi-factor authentication before using the account for project work.
+- **User-reported result:** Root-account MFA setup completed successfully.
+- **Security decision:** Do not create root-user access keys or use root credentials for CLI/Terraform. Set up a separate IAM Identity Center user and use temporary CLI credentials.
+- **AWS resources:** No project infrastructure provisioned.
+- **Status:** MFA reported complete; separate CLI identity and sign-in still pending.
+- **Next:** Configure IAM Identity Center and AWS CLI SSO, then verify the active identity with `aws sts get-caller-identity`.
