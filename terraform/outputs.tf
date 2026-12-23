@@ -42,3 +42,13 @@ output "alb_security_group_id" {
   description = "ID of the security group reserved for the future public ALB."
   value       = aws_security_group.alb.id
 }
+
+output "eks_cluster_role_arn" {
+  description = "IAM role ARN for the EKS control plane."
+  value       = aws_iam_role.eks_cluster.arn
+}
+
+output "eks_node_role_arn" {
+  description = "IAM role ARN for EKS worker nodes."
+  value       = aws_iam_role.eks_node.arn
+}
