@@ -37,3 +37,8 @@ output "internet_gateway_id" {
   description = "ID of the VPC internet gateway."
   value       = aws_internet_gateway.main.id
 }
+
+output "alb_security_group_id" {
+  description = "ID of the security group reserved for the future public ALB."
+  value       = aws_security_group.alb.id
+}
