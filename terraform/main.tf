@@ -82,7 +82,6 @@ resource "aws_route_table_association" "private" {
   route_table_id = aws_route_table.private.id
 }
 
-# Public entry point for the future internet-facing Application Load Balancer.
 resource "aws_security_group" "alb" {
   name        = "${var.project_name}-${var.environment}-alb-sg"
   description = "Allow public web traffic to the application load balancer."
@@ -117,7 +116,6 @@ resource "aws_security_group" "alb" {
   }
 }
 
-# EKS control plane assumes this role to manage AWS resources for the cluster.
 resource "aws_iam_role" "eks_cluster" {
   name = "${var.project_name}-${var.environment}-eks-cluster-role"
 
@@ -141,7 +139,6 @@ resource "aws_iam_role_policy_attachment" "eks_cluster_policy" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
 }
 
-# EC2 worker nodes assume this role when they start.
 resource "aws_iam_role" "eks_node" {
   name = "${var.project_name}-${var.environment}-eks-node-role"
 
@@ -173,4 +170,25 @@ resource "aws_iam_role_policy_attachment" "eks_cni_policy" {
 resource "aws_iam_role_policy_attachment" "eks_ecr_pull_policy" {
   role       = aws_iam_role.eks_node.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPullOnly"
+}
+
+# EKS managed control plane. Worker nodes will be added in a later step.
+resource "aws_eks_cluster" "main" {
+  name     = "${var.project_name}-${var.environment}"
+  role_arn = aws_iam_role.eks_cluster.arn
+
+  vpc_config {
+    subnet_ids              = aws_subnet.private[*].id
+    endpoint_private_access = true
+    endpoint_public_access  = false
+  }
+
+  depends_on = [
+    aws_iam_role_policy_attachment.eks_cluster_policy
+  ]
+
+  tags = {
+    Project     = var.project_name
+    Environment = var.environment
+  }
 }
