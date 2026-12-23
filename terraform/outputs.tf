@@ -38,6 +38,11 @@ output "internet_gateway_id" {
   value       = aws_internet_gateway.main.id
 }
 
+output "nat_gateway_id" {
+  description = "ID of the single NAT Gateway used by both private subnets."
+  value       = aws_nat_gateway.main.id
+}
+
 output "alb_security_group_id" {
   description = "ID of the security group reserved for the future public ALB."
   value       = aws_security_group.alb.id
@@ -61,4 +66,9 @@ output "eks_cluster_name" {
 output "eks_cluster_endpoint" {
   description = "Private Kubernetes API endpoint for the EKS cluster."
   value       = aws_eks_cluster.main.endpoint
+}
+
+output "eks_node_group_name" {
+  description = "Name of the EKS managed node group."
+  value       = aws_eks_node_group.main.node_group_name
 }
