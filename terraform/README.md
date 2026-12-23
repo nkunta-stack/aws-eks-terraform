@@ -59,3 +59,22 @@ Do not run `terraform apply` until the organization SCP restriction is resolved 
 ## State
 
 Terraform currently uses local state for this initial learning stage. Never commit state files or state backups. A remote encrypted state backend with locking will be considered before team/CI workflows.
+
+
+## EKS administrator access
+
+The cluster uses the EKS access-entry authentication mode `API_AND_CONFIG_MAP`. This enables modern EKS access entries while retaining compatibility with the legacy `aws-auth` ConfigMap during migration.
+
+An optional cluster administrator access entry is defined in `main.tf`. It is only created when `eks_admin_principal_arn` is set to a confirmed IAM user or role ARN. The entry is associated with the AWS-managed `AmazonEKSClusterAdminPolicy` at cluster scope.
+
+Do not hard-code a personal ARN in the repository. Set the value in an untracked local `terraform.tfvars` file only after confirming which IAM identity should administer the cluster. Keep that file out of Git. The cluster access policy grants broad administrative permissions; use a separate least-privilege access entry for day-to-day read-only or namespace-scoped access.
+
+Example local setting (replace with the exact intended IAM user or role ARN):
+
+```hcl
+eks_admin_principal_arn = "arn:aws:iam::ACCOUNT_ID:role/your-eks-admin-role"
+```
+
+The IAM principal also needs permission to call the AWS EKS authentication flow (for example, `eks:DescribeCluster`) and a network path to the private API endpoint. An access entry does not make the private endpoint reachable from the public internet.
+
+No access entry is created while the variable is empty. Do not run `terraform apply` while the Organizations SCP denial remains unresolved.
