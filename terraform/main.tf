@@ -208,6 +208,10 @@ resource "aws_eks_cluster" "main" {
     endpoint_public_access  = false
   }
 
+  access_config {
+    authentication_mode = "API_AND_CONFIG_MAP"
+  }
+
   depends_on = [
     aws_iam_role_policy_attachment.eks_cluster_policy
   ]
@@ -248,4 +252,29 @@ resource "aws_eks_node_group" "main" {
     Project     = var.project_name
     Environment = var.environment
   }
+}
+
+
+# Optional human administrator access. Supply an IAM user or role ARN through
+# eks_admin_principal_arn; no personal identity is hard-coded in this repository.
+resource "aws_eks_access_entry" "admin" {
+  count = var.eks_admin_principal_arn == "" ? 0 : 1
+
+  cluster_name  = aws_eks_cluster.main.name
+  principal_arn = var.eks_admin_principal_arn
+  type          = "STANDARD"
+}
+
+resource "aws_eks_access_policy_association" "admin" {
+  count = var.eks_admin_principal_arn == "" ? 0 : 1
+
+  cluster_name  = aws_eks_cluster.main.name
+  principal_arn = var.eks_admin_principal_arn
+  policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+
+  access_scope {
+    type = "cluster"
+  }
+
+  depends_on = [aws_eks_access_entry.admin]
 }
