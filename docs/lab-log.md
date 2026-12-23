@@ -82,5 +82,17 @@ Record commands here. Remove or redact credentials, tokens, account-sensitive da
 
 ## Session 3 — Terraform VPC foundation
 
-- **Status:** Planned; no Terraform files or AWS resources created yet.
-- **Objective:** Build a cost-conscious VPC foundation in `ap-south-1` using Terraform, after confirming region and budget guardrails.
+- **Date:** 2026-12-23
+- **Milestone:** Create the initial Terraform configuration for the VPC foundation.
+- **Files created in GitHub:**
+  - `terraform/providers.tf` — Terraform and AWS provider requirements, region selection, and common tags.
+  - `terraform/variables.tf` — configurable region, project/environment names, VPC CIDR, and two subnet CIDRs.
+  - `terraform/main.tf` — VPC, internet gateway, two public subnets across available AZs, public route table, default internet route, and subnet associations.
+  - `terraform/outputs.tf` — VPC, subnet, AZ, and internet gateway outputs.
+  - `terraform/terraform.tfvars.example` — non-secret example values for Mumbai (`ap-south-1`).
+  - `terraform/README.md` — resource explanation, cost/security notes, and local validation commands.
+- **Design choices:** VPC CIDR `10.0.0.0/16`; public subnet CIDRs `10.0.1.0/24` and `10.0.2.0/24`; no NAT Gateway. Public subnet tags are included for future internet-facing load balancer discovery.
+- **Cost/security notes:** Configuration does not create EC2, EKS, NAT Gateway, load balancer, or Elastic IP resources. Public IP auto-assignment is enabled for future resources in these subnets; public IPv4 usage can incur charges when instances are launched.
+- **AWS resources:** None created. Configuration has not yet been initialized, planned, or applied locally.
+- **Status:** Terraform files committed; local validation and plan pending.
+- **Next:** Open/sync the repository in VS Code, run `terraform init`, `terraform fmt -check`, `terraform validate`, and `terraform plan`. Review the plan and cost guardrails before any apply.
