@@ -83,16 +83,12 @@ Record commands here. Remove or redact credentials, tokens, account-sensitive da
 ## Session 3 — Terraform VPC foundation
 
 - **Date:** 2026-12-23
-- **Milestone:** Create the initial Terraform configuration for the VPC foundation.
-- **Files created in GitHub:**
-  - `terraform/providers.tf` — Terraform and AWS provider requirements, region selection, and common tags.
-  - `terraform/variables.tf` — configurable region, project/environment names, VPC CIDR, and two subnet CIDRs.
-  - `terraform/main.tf` — VPC, internet gateway, two public subnets across available AZs, public route table, default internet route, and subnet associations.
-  - `terraform/outputs.tf` — VPC, subnet, AZ, and internet gateway outputs.
-  - `terraform/terraform.tfvars.example` — non-secret example values for Mumbai (`ap-south-1`).
-  - `terraform/README.md` — resource explanation, cost/security notes, and local validation commands.
-- **Design choices:** VPC CIDR `10.0.0.0/16`; public subnet CIDRs `10.0.1.0/24` and `10.0.2.0/24`; no NAT Gateway. Public subnet tags are included for future internet-facing load balancer discovery.
-- **Cost/security notes:** Configuration does not create EC2, EKS, NAT Gateway, load balancer, or Elastic IP resources. Public IP auto-assignment is enabled for future resources in these subnets; public IPv4 usage can incur charges when instances are launched.
-- **AWS resources:** None created. Configuration has not yet been initialized, planned, or applied locally.
-- **Status:** Terraform files committed; local validation and plan pending.
-- **Next:** Open/sync the repository in VS Code, run `terraform init`, `terraform fmt -check`, `terraform validate`, and `terraform plan`. Review the plan and cost guardrails before any apply.
+- **Milestone:** Create and validate the initial Terraform configuration for the VPC foundation.
+- **Files created in GitHub:** `terraform/providers.tf`, `variables.tf`, `main.tf`, `outputs.tf`, `terraform.tfvars.example`, and `README.md`.
+- **Local commands:** User ran `terraform init`, `terraform fmt -check`, and `terraform validate` from the repository root, which initially had no Terraform configuration. After moving into the `terraform/` directory, validation succeeded.
+- **Plan result:** Terraform began planning VPC resources but failed while reading the `aws_availability_zones` data source. The partial plan showed 3 resources, but this is not the complete intended plan because the data source failed.
+- **Error:** AWS returned `UnauthorizedOperation` for `ec2:DescribeAvailabilityZones`, explicitly identifying a Service Control Policy (SCP) deny.
+- **Interpretation:** An explicit SCP deny overrides the IAM user's attached AdministratorAccess policy. Adding more IAM permissions to this user cannot override the SCP.
+- **AWS resources:** No resources applied or created. Do not run `terraform apply` while the plan is incomplete.
+- **Status:** Blocked pending AWS Organizations/SCP administrator review.
+- **Next:** Establish whether this is a personal standalone account or an account governed by an AWS Organization. If governed by an organization, ask its management-account administrator to review the applicable SCP and permitted EC2/network actions. Do not attempt to bypass the organization guardrail by hardcoding Availability Zones or changing identities without authorization.
