@@ -1,35 +1,48 @@
-# Terraform — VPC, IAM, and EKS Control Plane
+# Terraform — Private EKS Platform Foundation
 
-This directory defines a two-AZ network foundation, an ALB security group, EKS IAM roles, and an EKS managed control plane.
+This directory defines a two-AZ VPC, a public ALB security group, EKS IAM roles, a private EKS control plane, a single NAT Gateway, and a managed worker node group.
 
 ## Resources defined
 
 - One VPC with DNS support and DNS hostnames enabled.
-- One internet gateway.
-- Two public subnets and two private subnets across two available Availability Zones.
-- Public and private route tables and four subnet associations.
+- One internet gateway and two public subnets.
+- Two private subnets across the same two Availability Zones.
+- Public route table and private route table with subnet associations.
+- One NAT Gateway in the first public subnet, with an Elastic IP.
 - One ALB security group allowing inbound TCP 80 and 443 from IPv4 internet addresses.
 - EKS cluster IAM role with `AmazonEKSClusterPolicy`.
 - EKS node IAM role with worker-node, VPC CNI, and ECR pull-only managed policies.
-- One EKS control plane deployed into the two private subnets.
+- One EKS control plane deployed into the two private subnets with private API endpoint access only.
+- One EKS managed node group deployed into the private subnets.
 
-## EKS API endpoint access
+## Managed node group
 
-The Kubernetes API endpoint is configured for private access only. This means the API is reachable from within the VPC or a connected network, not directly from a normal home or office internet connection.
+Defaults:
+- Instance type: `t3.medium`
+- Capacity: On-Demand
+- Desired nodes: 2
+- Minimum nodes: 1
+- Maximum nodes: 3
+- Root disk: 20 GiB
 
-Before operating the cluster with kubectl, we must provide a secure administration path, such as an appropriately configured VPN or a controlled in-VPC management environment. Do not enable unrestricted public API access as a shortcut.
+The nodes use the EC2 trust role and attached EKS worker, CNI, and ECR pull policies.
 
 ## Private subnet outbound connectivity
 
-Private subnets currently have no default internet route. This is intentional to avoid NAT Gateway charges at this stage. Before creating managed worker nodes, we must add a suitable outbound design, such as required VPC endpoints or a NAT-based option. Without access to required AWS services, nodes may fail to bootstrap or pull images.
+Both private subnets use one NAT Gateway in the first public subnet for outbound IPv4 access. This allows nodes to reach required public AWS service endpoints and retrieve container images without assigning public IP addresses to worker nodes.
+
+This is a cost-conscious learning compromise, not a highly available production design: the NAT Gateway is in one Availability Zone, so an outage in that AZ or NAT Gateway can interrupt outbound access for nodes in both private subnets. A production design would normally use one NAT Gateway per AZ or an intentionally designed VPC endpoint strategy.
+
+## EKS API endpoint access
+
+The Kubernetes API endpoint is private only. It is not directly reachable from a normal home or office internet connection. Before using kubectl from a laptop, provide a secure administration path such as VPN or an in-VPC management host. Do not enable unrestricted public access as a shortcut.
 
 ## Cost and security notes
 
-- Creating the EKS control plane incurs an ongoing EKS cluster charge even when no worker nodes are attached.
-- No EKS cluster has been created until Terraform apply succeeds.
-- No NAT Gateway, EC2 instance, managed node group, load balancer, or Elastic IP is created by this configuration.
-- IAM roles and policy attachments do not incur hourly charges.
-- This is a learning baseline, not a production-ready design.
+- EKS control plane, NAT Gateway, NAT data processing, Elastic IP/public IPv4, and EC2 worker nodes can all incur ongoing charges.
+- Two `t3.medium` On-Demand nodes are configured by default. Review regional pricing and your remaining credits before applying.
+- No AWS resources are created until Terraform apply succeeds.
+- This is a learning baseline, not a production-ready highly available design.
 
 ## Run locally
 
@@ -41,7 +54,7 @@ terraform fmt
 terraform validate
 ```
 
-Do not run `terraform apply` yet. Review the EKS control plane cost, organization permissions, and the private administration path first.
+Do not run `terraform apply` until the organization SCP restriction is resolved and the full plan and costs have been reviewed.
 
 ## State
 
