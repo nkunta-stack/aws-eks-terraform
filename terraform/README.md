@@ -6,16 +6,23 @@ This directory contains the first infrastructure milestone: a two-AZ VPC foundat
 
 - One VPC with DNS support and DNS hostnames enabled.
 - One internet gateway.
-- Two public subnets in two available Availability Zones.
-- One public route table with a default route to the internet gateway.
-- Two subnet-to-route-table associations.
+- Two public subnets, one in each of two available Availability Zones.
+- Two private subnets, one in each of the same Availability Zones.
+- One public route table with a default route to the internet gateway and associations to both public subnets.
+- One private route table with local VPC routing only and associations to both private subnets.
 
-The public subnets are tagged for future internet-facing AWS load balancer discovery by the AWS Load Balancer Controller.
+Public subnets are tagged for future internet-facing load balancer discovery. Private subnets are tagged for future internal load balancer discovery.
+
+## Traffic design
+
+Public subnets have a default route to the internet gateway. Private subnets do not have a default internet route and do not receive automatic public IPv4 addresses.
+
+The private subnets are currently isolated from the internet. EKS worker nodes in these subnets will need an intentional outbound-access design before deployment, such as NAT or suitable VPC endpoints. We are not adding NAT Gateways at this stage because of their ongoing cost.
 
 ## Cost and security notes
 
 - No NAT Gateway, EC2 instance, EKS cluster, load balancer, or Elastic IP is created by this configuration.
-- The VPC, subnets, internet gateway, route table, and associations do not themselves incur hourly compute charges. Other resources added later can incur charges.
+- The VPC, subnets, internet gateway, route tables, and associations do not themselves incur hourly compute charges. Other resources added later can incur charges.
 - Public subnets have automatic public IPv4 assignment enabled. This does not create EC2 instances, but future instances launched there may receive public IPv4 addresses and incur public IPv4 charges.
 - Do not place workloads or expose management ports publicly without reviewing security groups and access requirements.
 - This is a learning baseline, not a production network design.
@@ -31,7 +38,7 @@ terraform validate
 terraform plan
 ```
 
-Review the plan before applying. Do not run `terraform apply` until the planned resources, region, account, and expected costs have been checked.
+Review the plan before applying. Do not run `terraform apply` until the planned resources, region, account, permissions, and expected costs have been checked.
 
 ## Variables
 
