@@ -13,6 +13,8 @@ override.tf.json
 terraform.rc
 
 # Credentials and local configuration
+*.tfvars
+!*.tfvars.example
 *.pem
 *.key
 kubeconfig
