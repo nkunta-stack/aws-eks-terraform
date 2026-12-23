@@ -30,10 +30,20 @@ resource "aws_subnet" "public" {
 
   tags = {
     Name = "${var.project_name}-${var.environment}-public-${count.index + 1}"
-
-    # These tags allow the AWS Load Balancer Controller to discover public
-    # subnets for internet-facing load balancers in a future EKS stage.
     "kubernetes.io/role/elb" = "1"
+  }
+}
+
+resource "aws_subnet" "private" {
+  count = 2
+
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = var.private_subnet_cidrs[count.index]
+  availability_zone = data.aws_availability_zones.available.names[count.index]
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-private-${count.index + 1}"
+    "kubernetes.io/role/internal-elb" = "1"
   }
 }
 
@@ -55,4 +65,19 @@ resource "aws_route_table_association" "public" {
 
   subnet_id      = aws_subnet.public[count.index].id
   route_table_id = aws_route_table.public.id
+}
+
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-private-rt"
+  }
+}
+
+resource "aws_route_table_association" "private" {
+  count = 2
+
+  subnet_id      = aws_subnet.private[count.index].id
+  route_table_id = aws_route_table.private.id
 }
