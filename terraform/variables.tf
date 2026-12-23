@@ -43,3 +43,27 @@ variable "private_subnet_cidrs" {
     error_message = "Provide exactly two private subnet CIDR ranges."
   }
 }
+
+variable "eks_node_instance_types" {
+  description = "EC2 instance types for the EKS managed node group."
+  type        = list(string)
+  default     = ["t3.medium"]
+}
+
+variable "eks_node_min_size" {
+  description = "Minimum number of worker nodes."
+  type        = number
+  default     = 1
+}
+
+variable "eks_node_desired_size" {
+  description = "Desired number of worker nodes."
+  type        = number
+  default     = 2
+}
+
+variable "eks_node_max_size" {
+  description = "Maximum number of worker nodes."
+  type        = number
+  default     = 3
+}
