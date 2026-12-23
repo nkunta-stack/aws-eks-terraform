@@ -13,6 +13,10 @@ A production-style learning project to build, deploy, operate, monitor, and reco
 - Monitor and troubleshoot node, pod, and application health.
 - Keep costs controlled by provisioning only for practical sessions and destroying resources afterwards.
 
+## Project documentation
+
+See the [documentation hub](docs/README.md) for the architecture, design decisions, learning notes, operational runbooks, practical lab journal, and cost tracker. We will update these alongside each implementation milestone.
+
 ## Initial lab design
 
 - AWS region: `ap-south-1` (Mumbai).
@@ -51,11 +55,13 @@ kubernetes/      Kubernetes manifests and configuration
 .github/         CI/CD workflows
 monitoring/      Dashboards, alerts, and operational notes
 scripts/         Helper and validation scripts
+docs/            Architecture, decisions, notes, runbooks, lab log, cost tracker
 ```
 
 ## Current status
 
 - [x] Repository initialized
+- [x] Documentation structure created
 - [ ] AWS account and budget preflight
 - [ ] Terraform networking foundation
 - [ ] EKS and worker nodes
