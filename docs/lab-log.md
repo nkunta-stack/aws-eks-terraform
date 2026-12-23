@@ -66,13 +66,21 @@ Record commands here. Remove or redact credentials, tokens, account-sensitive da
 - **Cost and cleanup:** No AWS resources created; no project infrastructure charges incurred in this session.
 - **Next:** Complete AWS account security and authentication preflight.
 
-## Session 2 — Root account MFA
+## Session 2 — Root account MFA and IAM CLI identity
 
 - **Date:** 2026-12-23
-- **Milestone:** Secure the AWS root user.
-- **Objective:** Enable multi-factor authentication before using the account for project work.
-- **User-reported result:** Root-account MFA setup completed successfully.
-- **Security decision:** Do not create root-user access keys or use root credentials for CLI/Terraform. Set up a separate IAM Identity Center user and use temporary CLI credentials.
-- **AWS resources:** No project infrastructure provisioned.
-- **Status:** MFA reported complete; separate CLI identity and sign-in still pending.
-- **Next:** Configure IAM Identity Center and AWS CLI SSO, then verify the active identity with `aws sts get-caller-identity`.
+- **Milestone:** Secure root sign-in and authenticate the AWS CLI using a separate IAM user.
+- **Root MFA:** User reported that MFA was successfully enabled on the AWS root account.
+- **IAM user:** User reported creating `eks-project-admin` and attaching the AWS managed `AdministratorAccess` policy.
+- **CLI credentials:** User reported creating an IAM access key and configuring it locally with `aws configure`. No credential values were shared in chat or written to this repository.
+- **Verification command:** `aws sts get-caller-identity`.
+- **Verified result:** Returned an ARN identifying `arn:aws:iam::<redacted-account-id>:user/eks-project-admin`; AWS CLI authentication succeeded.
+- **Security note:** This IAM user currently has broad AdministratorAccess and a long-lived access key. This is a high-privilege learning-account setup, not a production recommendation. Do not reuse the key in GitHub Actions; use GitHub OIDC with a narrowly scoped role later. Keep the key private and rotate/revoke it when no longer needed.
+- **AWS infrastructure:** No VPC, EC2, EKS, or other project resources provisioned yet.
+- **Status:** CLI identity verification complete.
+- **Next:** Confirm configured region and review account budget/credits before provisioning the first VPC resources.
+
+## Session 3 — Terraform VPC foundation
+
+- **Status:** Planned; no Terraform files or AWS resources created yet.
+- **Objective:** Build a cost-conscious VPC foundation in `ap-south-1` using Terraform, after confirming region and budget guardrails.
