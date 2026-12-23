@@ -67,3 +67,10 @@ variable "eks_node_max_size" {
   type        = number
   default     = 3
 }
+
+
+variable "eks_admin_principal_arn" {
+  description = "Optional IAM user or role ARN granted EKS cluster-admin access through an EKS access entry. Leave empty until the administrator identity is confirmed."
+  type        = string
+  default     = ""
+}
